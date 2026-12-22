@@ -1,0 +1,62 @@
+/* Rush Up · panel de administración. Usa los tokens de estilos.css y tienda.css para formularios. */
+.panel { padding-block: clamp(1.25rem, 4vw, 2.5rem) 4rem; }
+.panel-cabeza { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.panel-cabeza p { margin: 0.25rem 0 0; color: var(--tinta-suave); }
+.panel-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+.panel-cifra { padding: 0.8rem 1rem; border: var(--borde); border-radius: var(--radio); background: var(--papel); box-shadow: 0 4px 0 var(--uva); }
+.panel-cifra strong { display: block; font: 800 1.75rem/1 var(--f-titulo); }
+.panel-cifra span { font-size: 0.875rem; color: var(--tinta-suave); }
+.panel-pestanas { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.5rem; margin-bottom: 1rem; border-bottom: 2px solid var(--linea); }
+.panel-pestanas button { flex: none; min-height: 2.75rem; padding: 0.45rem 1rem; border: 2px solid var(--uva); border-radius: 999px; background: var(--papel); font-weight: 700; cursor: pointer; }
+.panel-pestanas button[aria-selected="true"] { background: var(--uva); color: var(--verde); }
+.panel-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.9rem; }
+.panel-buscar { flex: 1 1 16rem; min-height: 3rem; padding: 0.6rem 0.9rem; border: 2px solid var(--linea); border-radius: 999px; }
+.panel-tabla { overflow-x: auto; border: var(--borde); border-radius: var(--radio); background: var(--papel); }
+.panel-tabla table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.panel-tabla th, .panel-tabla td { padding: 0.6rem 0.75rem; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--linea); }
+.panel-tabla th { position: sticky; top: 0; background: var(--velo); font: 700 0.8125rem/1.2 var(--f-apoyo); text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
+.panel-tabla tr:last-child td { border-bottom: 0; }
+.panel-tabla .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.panel-tabla select { min-height: 2.5rem; border: 2px solid var(--linea); border-radius: var(--radio-chico); padding: 0.3rem 0.5rem; }
+.panel-mini { width: 40px; height: 60px; object-fit: contain; border-radius: 6px; background: var(--velo); }
+.panel-estado { display: inline-block; margin-left: 0.35rem; padding: 0.1rem 0.55rem; border-radius: 999px; font: 700 0.75rem/1.5 var(--f-apoyo); background: var(--velo); }
+.panel-estado--ok { background: var(--verde); }
+.panel-estado--agotado { background: #ffd2d2; }
+.panel-estado--camino { background: var(--lila); }
+.panel-estado--oculto { background: var(--linea); }
+.panel-ayuda { margin: 0.6rem 0; font-size: 0.875rem; color: var(--tinta-suave); max-width: 70ch; }
+.panel-vacio { padding: 1.25rem; border: 2px dashed var(--linea); border-radius: var(--radio); }
+.panel-cargando { color: var(--tinta-suave); }
+.panel-nota { display: block; color: var(--tinta-suave); }
+.panel-lista { list-style: none; margin: 0 0 1.25rem; padding: 0; display: grid; gap: 0.5rem; }
+.panel-lista li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 0.9rem; border: 2px solid var(--linea); border-radius: var(--radio-chico); background: var(--papel); }
+.panel-lista--compacta li { display: grid; gap: 0.15rem; }
+.panel-lista small { color: var(--tinta-suave); }
+.panel-agregar { max-width: 32rem; }
+.panel-acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.panel-peligro { border-color: #b42318; color: #b42318; }
+.panel-grupo { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0; padding: 0.75rem 0.9rem; border: 2px solid var(--linea); border-radius: var(--radio-chico); }
+.panel-grupo legend { padding-inline: 0.3rem; font-weight: 600; font-size: 0.9375rem; }
+
+.panel-dialogo { width: min(60rem, calc(100% - 1.5rem)); max-height: calc(100dvh - 2rem); padding: clamp(1rem, 3vw, 1.75rem); border: var(--borde); border-radius: var(--radio); box-shadow: var(--sombra); overflow-y: auto; }
+.panel-dialogo::backdrop { background: color-mix(in oklch, var(--uva) 62%, transparent); }
+.panel-dialogo > h2 { margin: 0 0 1rem; }
+.panel-seccion { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 2px solid var(--linea); }
+.panel-variantes { display: grid; gap: 0.6rem; }
+.panel-variante { display: grid; grid-template-columns: auto minmax(9rem, 1.4fr) minmax(8rem, 1fr) 5.5rem 8.5rem 9.5rem auto; gap: 0.6rem; align-items: end; padding: 0.7rem; border: 2px solid var(--linea); border-radius: var(--radio-chico); background: var(--papel); }
+.panel-variante--nueva { border-style: dashed; background: var(--velo); }
+.panel-variante .campo input, .panel-variante .campo select { min-height: 2.6rem; padding: 0.45rem 0.6rem; }
+.panel-foto { display: grid; justify-items: center; gap: 0.15rem; cursor: pointer; font-size: 0.75rem; font-weight: 600; }
+.panel-foto:focus-within { outline: 3px solid var(--uva); outline-offset: 2px; border-radius: 6px; }
+.panel-pasos { display: flex; align-items: center; gap: 0.3rem; }
+.panel-paso { min-width: 2.6rem; min-height: 2.6rem; padding: 0; border: 2px solid var(--uva); border-radius: 999px; background: var(--papel); font: 700 1.1rem/1 var(--f-cuerpo); cursor: pointer; }
+.panel-paso:active { background: var(--verde); }
+.panel-stock { width: 4.5rem; min-height: 2.6rem; text-align: center; border: 2px solid var(--linea); border-radius: var(--radio-chico); font-weight: 700; }
+@media (max-width: 56rem) { .panel-variante { grid-template-columns: auto 1fr 1fr; } .panel-variante .panel-acciones { grid-column: 1 / -1; } }
+
+.panel-tostada { position: fixed; left: 50%; bottom: 1.25rem; z-index: 50; translate: -50% 1rem; max-width: min(30rem, calc(100% - 2rem)); margin: 0; padding: 0.8rem 1.1rem; border: var(--borde); border-radius: var(--radio); background: var(--verde); color: var(--uva); font-weight: 700; box-shadow: var(--sombra); opacity: 0; pointer-events: none; transition: opacity 0.2s, translate 0.2s; }
+.panel-tostada.visible { opacity: 1; translate: -50% 0; }
+.panel-tostada--mala { background: #ffd2d2; }
+
+/* En el panel sobran el botón flotante de WhatsApp y la cinta de pie. */
+.wa-flotante { display: none !important; }

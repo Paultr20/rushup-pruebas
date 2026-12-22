@@ -52,7 +52,7 @@ const canasta = (() => {
   const plantilla = dialogo.querySelector('[data-canasta-plantilla]'), cuenta = abre.querySelector('[data-canasta-n]');
   const oyentes = [];
   const valida = l => l && typeof l.id === 'string' && /^[a-z0-9-]+$/.test(l.slug) && typeof l.nombre === 'string' && (typeof l.detalle === 'string' || (typeof l.sabor === 'string' && typeof l.tam === 'string')) && (!l.ancla || /^[a-z0-9-]+$/.test(l.ancla))
-    && Number.isFinite(l.precio) && l.precio >= 0 && Number.isInteger(l.n) && l.n > 0 && l.n <= TOPE && (!l.foto || /^marca\/[\w.-]+$/.test(l.foto));
+    && Number.isFinite(l.precio) && l.precio >= 0 && Number.isInteger(l.n) && l.n > 0 && l.n <= TOPE && (!l.foto || /^(marca\/[\w.-]+|fotos\/[\w-]+)$/.test(l.foto));
   const leer = () => { try { const d = JSON.parse(localStorage.getItem(CLAVE)); return Array.isArray(d) ? d.filter(valida) : []; } catch { return []; } };
   let lineas = leer();
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(lineas)); } catch { /* sin permiso para guardar: sigue en memoria */ } };
@@ -155,6 +155,8 @@ if (canasta) {
     const lineas = [...caja.querySelectorAll('[data-rapido-linea]')], total = caja.querySelector('[data-rapido-total]'), abre = caja.querySelector('[data-rapido-abre]');
     if (abre && !conLista) continue;   // sin lista emergente, esa tarjeta sigue llevando a la ficha
     const idDe = l => `${slug}|${l.dataset.sabor}`;
+    // Tope por sabor: lo que queda en existencia (lo manda la tienda), nunca más de 12.
+    const tope = l => Math.min(12, Number(l.dataset.tope) || 12);
     const pintar = () => {
       let suma = 0;
       for (const l of lineas) {
@@ -163,7 +165,7 @@ if (canasta) {
         l.querySelector('[data-rapido-agregar]').hidden = n > 0; cuantos.hidden = n === 0;
         cuantos.querySelector('output').textContent = n;
         cuantos.querySelector('[data-menos]').setAttribute('aria-label', n > 1 ? `Quitar uno de ${cual}` : `Quitar ${cual} de la canasta`);
-        const mas = cuantos.querySelector('[data-mas]'); mas.setAttribute('aria-label', `Agregar uno de ${cual}`); mas.disabled = n >= 12;
+        const mas = cuantos.querySelector('[data-mas]'); mas.setAttribute('aria-label', `Agregar uno de ${cual}`); mas.disabled = n >= tope(l);
       }
       if (total) { total.textContent = suma; total.hidden = suma === 0; }
       caja.classList.toggle('producto__rapido--lleva', suma > 0);
@@ -174,7 +176,7 @@ if (canasta) {
         canasta.agregar({ id: idDe(l), slug, nombre: producto, sabor: l.dataset.sabor, tam: l.dataset.tam, precio, foto: l.dataset.foto, color, n: 1 });
         mas.focus(); golpe(pastilla, 'late');
       });
-      mas.addEventListener('click', () => { canasta.fijar(idDe(l), canasta.cuantos(idDe(l)) + 1); golpe(pastilla, 'late'); });
+      mas.addEventListener('click', () => { canasta.fijar(idDe(l), Math.min(tope(l), canasta.cuantos(idDe(l)) + 1)); golpe(pastilla, 'late'); });
       menos.addEventListener('click', () => { const queda = canasta.cuantos(idDe(l)) - 1; canasta.fijar(idDe(l), queda); if (queda <= 0) agregar.focus(); else golpe(pastilla, 'late'); });
     }
     canasta.alCambiar(pintar);
@@ -206,7 +208,7 @@ if (pedido) {
   }
   if (ver === 'agotado' || (ver === 'sabor-agotado' && sabores.length > 1)) document.querySelector('[data-aviso-prueba]').hidden = false;
   const elegir = () => pedido.querySelector('input[name="sabor"]:checked');
-  const cuantos = () => cantidad ? Math.min(12, Math.max(1, parseInt(cantidad.value, 10) || 1)) : 1;
+  const cuantos = () => cantidad ? Math.min(Number(elegir()?.dataset.tope) || 12, 12, Math.max(1, parseInt(cantidad.value, 10) || 1)) : 1;
   const TEXTOS = {
     agotado: { etiqueta: 'Agotado', sabor: 'Sabor agotado', cinta: 'Agotado', boton: 'Avísame cuando vuelva', verbo: 'vuelva', titulo: 'Se agotó.', tituloSabor: 'Este sabor se agotó.', texto: 'Toca el botón y te escribimos por WhatsApp apenas vuelva.', textoSabor: 'Elige otro, o toca el botón y te escribimos por WhatsApp apenas vuelva.' },
     camino: { etiqueta: 'En camino', sabor: 'Sabor en camino', cinta: 'En camino', boton: 'Avísame cuando llegue', verbo: 'llegue', titulo: 'Todavía no ha llegado.', tituloSabor: 'Este sabor todavía no ha llegado.', texto: 'Toca el botón y te escribimos por WhatsApp apenas esté, con el precio.', textoSabor: 'Elige otro, o toca el botón y te escribimos por WhatsApp apenas esté.' },
