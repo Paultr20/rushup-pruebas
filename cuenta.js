@@ -14,19 +14,29 @@
   };
   const avisar = (el, texto) => { el.textContent = texto; el.hidden = !texto; };
 
+  let renovar = () => {};
+
   async function arrancar() {
     let s;
     try { s = await pedir('/api/sesion'); } catch { avisar(error, 'No pudimos conectar con la tienda.'); entrar.hidden = false; return; }
     if (s.usuario) return mostrarCuenta(s);
     entrar.hidden = false;
     if (!s.google) { avisar(error, 'El inicio de sesión se activa muy pronto. Mientras tanto puedes pedir sin cuenta.'); return; }
-    const { nonce } = await pedir('/api/nonce');
-    const listo = () => {
+    // El nonce vence en una hora: se renueva cada 30 minutos, al volver a una pestaña vieja y después de un intento fallido.
+    let pedido = 0;
+    const listo = async () => {
+      const { nonce } = await pedir('/api/nonce');
+      pedido = Date.now();
       google.accounts.id.initialize({ client_id: s.google, nonce, callback: alEntrar, ux_mode: 'popup', context: 'signin', itp_support: true });
       google.accounts.id.renderButton($('[data-boton-google]'), { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', locale: 'es', width: 280 });
     };
-    if (window.google?.accounts?.id) listo();
-    else $('#gsi').addEventListener('load', listo, { once: true });
+    const preparar = () => listo().catch(() => avisar(error, 'No pudimos conectar con la tienda. Recarga la página.'));
+    renovar = preparar;
+    const siViejo = () => { if (pedido && !document.hidden && Date.now() - pedido > 30 * 60e3) preparar(); };
+    setInterval(siViejo, 60e3);
+    document.addEventListener('visibilitychange', siViejo);
+    if (window.google?.accounts?.id) preparar();
+    else $('#gsi').addEventListener('load', preparar, { once: true });
   }
 
   async function alEntrar({ credential }) {
@@ -35,7 +45,7 @@
       const r = await pedir('/api/entrar', { method: 'POST', body: JSON.stringify({ credential }) });
       if (volver === 'admin' && r.admin) location.href = '/admin';
       else location.reload();
-    } catch (e) { avisar(error, e.message); }
+    } catch (e) { avisar(error, e.message); renovar(); }
   }
 
   function mostrarCuenta(s) {

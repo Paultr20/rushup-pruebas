@@ -51,7 +51,7 @@ const cookieSesion = (valor, maxAge) => `${COOKIE}=${valor}; Path=/; HttpOnly; S
 // Nonce de un solo uso para el botón de Google: viaja en una cookie HttpOnly y tiene que volver dentro del token.
 export function nuevoNonce() {
   const n = aleatorio(24);
-  return { nonce: n, cookie: `${COOKIE_NONCE}=${n}; Path=/api/; HttpOnly; Secure; SameSite=Strict; Max-Age=600` };
+  return { nonce: n, cookie: `${COOKIE_NONCE}=${n}; Path=/api/; HttpOnly; Secure; SameSite=Strict; Max-Age=3600` };
 }
 export const leerNonce = request => leerCookie(request, COOKIE_NONCE);
 export const borrarNonce = `${COOKIE_NONCE}=; Path=/api/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;

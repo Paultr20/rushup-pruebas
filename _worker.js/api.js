@@ -44,7 +44,7 @@ export async function api(request, env, url) {
     const cuerpo = await leerJSON(request, 8192);
     let datos;
     try { datos = await verificarGoogle(cuerpo?.credential, env.GOOGLE_CLIENT_ID, leerNonce(request)); }
-    catch { return fallo(401, 'No pudimos confirmar tu cuenta de Google. Intenta de nuevo.'); }
+    catch (e) { console.warn('entrar con Google:', e.message); return fallo(401, 'No pudimos confirmar tu cuenta de Google. Intenta de nuevo.'); }
     const email = datos.email.toLowerCase();
     const foto = typeof datos.picture === 'string' && datos.picture.startsWith('https://') ? datos.picture.slice(0, 500) : '';
     let u = await env.DB.prepare('SELECT id, google_sub FROM usuarios WHERE google_sub = ? OR email = ?').bind(datos.sub, email).first();
