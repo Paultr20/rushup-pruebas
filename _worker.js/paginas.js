@@ -23,7 +23,7 @@ const reemplazar = html => ({ element(el) { el.setInnerContent(html, { html: tru
 
 export async function transformar(env, respuesta, ruta) {
   const conf = await ajustes(env);
-  const numero = conf.whatsapp || '580000000000';
+  const numero = conf.whatsapp || '584162255639';
   let rw = comun(new HTMLRewriter(), numero);
 
   if (ruta === 'suplementos') {
@@ -66,7 +66,7 @@ export async function fichaNueva(env, slug, plantilla) {
   const p = await cargarProducto(env, slug);
   if (!p) return null;
   const conf = await ajustes(env);
-  const numero = conf.whatsapp || '580000000000';
+  const numero = conf.whatsapp || '584162255639';
   const titulo = `${p.nombre_completo} original en Maracaibo | Rush Up`;
   const descripcion = `${p.nombre_completo}. ${p.corto}`.slice(0, 160);
   let miga = 0;

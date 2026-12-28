@@ -183,7 +183,7 @@ async function crearPedido(request, env, sesion) {
     ...lineas.map(l => `- ${l.n} x ${l.p.nombre_completo}, ${l.v.sabor} (${l.v.tam}): ${din(l.n * l.p.precio)}`),
     `Total: ${din(total)}`, `A nombre de ${nombre} ${apellido}.`, nota ? `Nota: ${nota}` : ''].filter(Boolean).join('\n');
   const conf = await ajustes(env);
-  return json({ codigo, total, whatsapp: `https://wa.me/${conf.whatsapp || '580000000000'}?text=${encodeURIComponent(mensaje)}` }, 201);
+  return json({ codigo, total, whatsapp: `https://wa.me/${conf.whatsapp || '584162255639'}?text=${encodeURIComponent(mensaje)}` }, 201);
 }
 
 // ---------- Panel ----------
