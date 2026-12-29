@@ -14,20 +14,9 @@
     const boton = document.querySelector('[data-perfil-boton]');
     if (!boton || !s?.usuario) return;
     const u = s.usuario, nombre = [u.nombre, u.apellido].filter(Boolean).join(' ') || 'Tu cuenta';
-    const inicial = () => nodo('span', 'perfil__inicial', (u.nombre || u.email)[0].toUpperCase());
-    if (u.foto) {
-      const img = nodo('img'); img.alt = ''; img.width = img.height = 40; img.referrerPolicy = 'no-referrer';
-      img.addEventListener('error', () => img.replaceWith(inicial()), { once: true });
-      img.src = u.foto; boton.replaceChildren(img);
-    } else boton.replaceChildren(inicial());
-    boton.classList.add('perfil--dentro');
-    boton.setAttribute('aria-label', `Mi cuenta, ${nombre}`);
-
-    if (s.admin && !document.querySelector('.barra-equipo')) {
-      const barra = nodo('div', 'barra-equipo'), fila = nodo('div', 'contenedor barra-equipo__fila'), ir = nodo('a', '', 'Ir al panel');
-      ir.href = '/admin'; const texto = nodo('span', '', 'Vista de cliente'); texto.append(nodo('span', 'barra-equipo__largo', ': así ven la tienda quienes te compran')); fila.append(texto, ir); barra.append(fila);
-      document.querySelector('.cabecera')?.before(barra);
-    }
+    // La foto y la barra del equipo ya vienen del servidor. Si la foto no carga, queda la inicial que está debajo.
+    const img = boton.querySelector('img');
+    if (img) { if (img.complete && !img.naturalWidth) img.remove(); else img.addEventListener('error', () => img.remove(), { once: true }); }
 
     if (!('popover' in HTMLElement.prototype)) return;   // sin menú, el botón lleva a Mi cuenta
     const menu = nodo('div', 'perfil-menu'); menu.popover = 'auto'; menu.id = 'perfil-menu';

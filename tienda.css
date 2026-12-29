@@ -1,6 +1,7 @@
 /* Rush Up · piezas de la tienda con cuentas: enlace de cuenta, datos del pedido y formularios. Usa los tokens de estilos.css. */
 .perfil { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border: 2px solid var(--uva); border-radius: 50%; background: var(--papel); color: var(--uva); text-decoration: none; overflow: hidden; cursor: pointer; }
 .perfil:hover { background: var(--verde); }
+.perfil > * { grid-area: 1 / 1; }
 .perfil svg { width: 1.4rem; height: 1.4rem; }
 .perfil img { width: 100%; height: 100%; object-fit: cover; }
 .perfil__inicial { font: 700 1.15rem/1 var(--f-titulo); }

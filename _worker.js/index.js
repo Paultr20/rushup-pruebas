@@ -30,11 +30,12 @@ const CSP_PRIVADA = [
   "object-src 'none'",
 ].join('; ');
 
-function conSeguridad(respuesta, { privada = false, html = false } = {}) {
+function conSeguridad(respuesta, { privada = false, html = false, personal = false } = {}) {
   const r = new Response(respuesta.body, respuesta);
   for (const [k, v] of Object.entries(SEGURIDAD)) r.headers.set(k, v);
   if (privada) { r.headers.set('content-security-policy', CSP_PRIVADA); r.headers.set('cache-control', 'no-store'); }
-  else if (html) r.headers.set('cache-control', 'public, max-age=0, must-revalidate');
+  else if (html) r.headers.set('cache-control', personal ? 'private, no-cache' : 'public, max-age=0, must-revalidate');
+  if (html || privada) { r.headers.delete('etag'); r.headers.delete('last-modified'); r.headers.append('vary', 'Cookie'); }
   return r;
 }
 
@@ -69,24 +70,29 @@ export default {
         return conSeguridad(r, { privada: true });
       }
 
+      // La página se arma con datos de la base y de la sesión: un 304 del archivo devolvería una versión vieja.
+      const cabeceras = new Headers(request.headers);
+      cabeceras.delete('if-none-match'); cabeceras.delete('if-modified-since');
+      const sesion = sesionActual(env, request).catch(() => null);   // sin cookie no consulta nada
+
       // Producto creado desde el panel (no tiene archivo propio): su ficha se pinta sobre una plantilla.
       if (request.method === 'GET' && slugValido(nombre) && !PAGINAS_SITIO.has(nombre)) {
         const nuevo = await env.DB.prepare('SELECT 1 FROM productos WHERE slug = ? AND pagina_propia = 0 AND visible = 1').bind(nombre).first();
         if (nuevo) {
-          const plantilla = await env.ASSETS.fetch(new Request(`${url.origin}/c4-sport-ripped`, { headers: request.headers }));
-          const pagina = await fichaNueva(env, nombre, plantilla);
-          if (pagina) return conSeguridad(pagina, { html: true });
+          const plantilla = await env.ASSETS.fetch(new Request(`${url.origin}/c4-sport-ripped`, { headers: cabeceras }));
+          const pagina = await fichaNueva(env, nombre, plantilla, await sesion);
+          if (pagina) return conSeguridad(pagina, { html: true, personal: !!(await sesion) });
         }
       }
 
-      const recurso = await env.ASSETS.fetch(request);
+      const recurso = await env.ASSETS.fetch(new Request(request, { headers: cabeceras }));
       const esHTML = (recurso.headers.get('content-type') || '').includes('text/html');
       if (recurso.status !== 200 || !esHTML) return recurso;
 
-      if (nombre === 'cuenta') return conSeguridad(await transformar(env, recurso, nombre), { privada: true });
-      const pagina = await transformar(env, recurso, nombre);
+      if (nombre === 'cuenta') return conSeguridad(await transformar(env, recurso, nombre, await sesion), { privada: true });
+      const pagina = await transformar(env, recurso, nombre, await sesion);
       if (!pagina) return Response.redirect(`${url.origin}/suplementos`, 302);   // producto oculto desde el panel
-      return conSeguridad(pagina, { html: true });
+      return conSeguridad(pagina, { html: true, personal: !!(await sesion) });
     } catch (e) {
       console.error(e);
       if (ruta.startsWith('/api/')) return conSeguridad(fallo(500, 'Algo falló de nuestro lado. Intenta de nuevo.'));
