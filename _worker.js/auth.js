@@ -76,7 +76,7 @@ export async function sesionActual(env, request) {
   const token = leerCookie(request, COOKIE);
   if (!token || token.length > 100) return null;
   const fila = await env.DB.prepare(
-    `SELECT u.id, u.email, u.nombre, u.apellido, u.telefono, u.sexo, u.fecha_nacimiento, u.foto, a.dueno AS dueno, a.email AS es_admin
+    `SELECT u.id, u.email, u.nombre, u.apellido, u.telefono, u.sexo, u.fecha_nacimiento, u.foto, u.objetivo, u.entrega, u.listo, a.dueno AS dueno, a.email AS es_admin
      FROM sesiones s JOIN usuarios u ON u.id = s.usuario_id LEFT JOIN admins a ON a.email = u.email
      WHERE s.token_hash = ? AND s.expira > datetime('now')`
   ).bind(await sha256(token)).first();

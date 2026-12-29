@@ -7,10 +7,52 @@
   const pedirSesion = fetch('/api/sesion', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).catch(() => null)
     .then(s => { sesion = s; return s; });
 
-  // "Mi cuenta" en la cabecera muestra el nombre cuando hay sesión.
+  const nodo = (tag, clase, texto) => { const e = document.createElement(tag); if (clase) e.className = clase; if (texto) e.textContent = texto; return e; };
+
+  // Botón de perfil: con sesión muestra la foto (o la inicial) y abre un menú con la cuenta y, para el equipo, el panel.
   pedirSesion.then(s => {
-    const enlace = document.querySelector('[data-enlace-cuenta]');
-    if (enlace && s?.usuario) enlace.textContent = s.usuario.nombre ? `Hola, ${s.usuario.nombre.split(' ')[0]}` : 'Mi cuenta';
+    const boton = document.querySelector('[data-perfil-boton]');
+    if (!boton || !s?.usuario) return;
+    const u = s.usuario, nombre = [u.nombre, u.apellido].filter(Boolean).join(' ') || 'Tu cuenta';
+    const inicial = () => nodo('span', 'perfil__inicial', (u.nombre || u.email)[0].toUpperCase());
+    if (u.foto) {
+      const img = nodo('img'); img.alt = ''; img.width = img.height = 40; img.referrerPolicy = 'no-referrer';
+      img.addEventListener('error', () => img.replaceWith(inicial()), { once: true });
+      img.src = u.foto; boton.replaceChildren(img);
+    } else boton.replaceChildren(inicial());
+    boton.classList.add('perfil--dentro');
+    boton.setAttribute('aria-label', `Mi cuenta, ${nombre}`);
+
+    if (s.admin && !document.querySelector('.barra-equipo')) {
+      const barra = nodo('div', 'barra-equipo'), fila = nodo('div', 'contenedor barra-equipo__fila'), ir = nodo('a', '', 'Ir al panel');
+      ir.href = '/admin'; const texto = nodo('span', '', 'Vista de cliente'); texto.append(nodo('span', 'barra-equipo__largo', ': así ven la tienda quienes te compran')); fila.append(texto, ir); barra.append(fila);
+      document.querySelector('.cabecera')?.before(barra);
+    }
+
+    if (!('popover' in HTMLElement.prototype)) return;   // sin menú, el botón lleva a Mi cuenta
+    const menu = nodo('div', 'perfil-menu'); menu.popover = 'auto'; menu.id = 'perfil-menu';
+    const quien = nodo('div', 'perfil-menu__quien'); quien.append(nodo('strong', '', nombre), nodo('span', '', u.email));
+    const lista = nodo('nav'); lista.setAttribute('aria-label', 'Tu cuenta');
+    const enlace = (texto, href, clase) => { const a = nodo('a', clase, texto); a.href = href; lista.append(a); };
+    if (s.admin) enlace('Panel de la tienda', '/admin', 'perfil-menu__panel');
+    enlace('Mis datos', '/cuenta#datos'); enlace('Mis pedidos', '/cuenta#pedidos');
+    const salir = nodo('button', '', 'Cerrar sesión'); salir.type = 'button';
+    salir.addEventListener('click', async () => { await fetch('/api/salir', { method: 'POST', credentials: 'same-origin' }).catch(() => {}); location.href = '/'; });
+    lista.append(salir); menu.append(quien, lista); document.body.append(menu);
+    lista.addEventListener('click', e => { if (e.target.closest('a')) menu.hidePopover(); });
+    boton.setAttribute('role', 'button'); boton.setAttribute('aria-haspopup', 'true'); boton.setAttribute('aria-expanded', 'false');
+    menu.addEventListener('toggle', e => boton.setAttribute('aria-expanded', String(e.newState === 'open')));
+    let abiertoAlPulsar = false;
+    boton.addEventListener('pointerdown', () => { abiertoAlPulsar = menu.matches(':popover-open'); });
+    const alternar = e => {
+      e.preventDefault();
+      if (abiertoAlPulsar || menu.matches(':popover-open')) { abiertoAlPulsar = false; if (menu.matches(':popover-open')) menu.hidePopover(); return; }
+      const r = boton.getBoundingClientRect(), ancho = document.documentElement.clientWidth;
+      menu.style.top = `${r.bottom + 8}px`; menu.style.right = `${Math.max(12, Math.min(ancho - r.right, ancho - Math.min(288, ancho - 24) - 12))}px`;
+      menu.showPopover(); lista.querySelector('a').focus({ preventScroll: true });
+    };
+    boton.addEventListener('click', alternar);
+    boton.addEventListener('keydown', e => { if (e.key === ' ') alternar(e); });
   });
 
   const leerJSON = (clave, defecto) => { try { return JSON.parse(localStorage.getItem(clave)) ?? defecto; } catch { return defecto; } };
@@ -55,6 +97,7 @@
       const el = formulario.elements[campo];
       if (!el.value) el.value = u[campo] || guardados[campo] || '';
     }
+    if (u.entrega && !formulario.elements.nota.value) formulario.elements.nota.value = `Entrega: ${u.entrega}`;
   }
 
   function abrir(items, enlaceDeRespaldo, desdeCanasta) {

@@ -40,43 +40,25 @@
 <div class="contenedor">
 <noscript><p class="carta" style="padding:1rem 1.1rem">Mi cuenta necesita JavaScript.</p></noscript>
 <div class="cuenta">
-  <div class="carta" data-entrar hidden>
-    <h2 class="titulo titulo--m">Entra con tu cuenta de Google</h2>
-    <p>Guardamos tus datos para que pidas más rápido y veas tus pedidos. No hace falta cuenta para comprar.</p>
+  <p class="formulario__error" data-aviso-admin role="alert" hidden></p>
+  <div class="carta cuenta__entrar" data-entrar hidden>
+    <h2 class="titulo titulo--m">Guarda tus datos y sigue tus pedidos</h2>
+    <p>Entra con Google y no vuelves a escribir tus datos. Tener cuenta es opcional: también puedes comprar sin ella.</p>
     <div class="cuenta__boton-google" data-boton-google></div>
+    <div data-en-app hidden><p><strong>Abre esta página en tu navegador.</strong> Google no deja entrar desde Instagram, Facebook ni TikTok. Toca los tres puntos y elige "Abrir en el navegador".</p><button class="boton boton--linea" type="button" data-copiar style="margin-top:0.75rem">Copiar el enlace</button></div>
     <p class="formulario__error" data-error role="alert" hidden></p>
     <p class="formulario__pie">Solo vemos tu nombre, tu correo y tu foto de Google. Nunca tu contraseña.</p>
   </div>
   <div class="cuenta" data-dentro hidden>
-    <div class="carta">
-      <div class="cuenta__quien"><img data-foto alt="" width="48" height="48" referrerpolicy="no-referrer" hidden><div><p class="titulo titulo--s" data-nombre></p><p class="suave" data-correo></p></div></div>
-      <p class="formulario__error" data-aviso-admin role="alert" hidden></p>
-      <div class="cuenta__acciones" style="margin-top:1rem"><a class="boton" href="/admin" data-panel hidden>Panel de administración</a><button class="boton boton--linea" type="button" data-salir>Cerrar sesión</button></div>
+    <div class="cuenta__quien">
+      <div class="cuenta__yo"><span class="cuenta__cara" data-cara aria-hidden="true"></span><div><p class="titulo titulo--m" data-hola></p><p class="cuenta__correo" data-correo></p></div></div>
+      <div class="cuenta__acciones"><a class="boton" href="/admin" data-panel hidden>Ir al panel</a><button class="boton boton--linea" type="button" data-salir>Cerrar sesión</button></div>
     </div>
-    <form class="carta formulario" data-perfil novalidate>
-      <h2 class="titulo titulo--m">Tus datos</h2>
-      <div class="formulario__doble">
-        <label class="campo"><span>Nombre</span><input name="nombre" autocomplete="given-name" required maxlength="60"></label>
-        <label class="campo"><span>Apellido</span><input name="apellido" autocomplete="family-name" required maxlength="60"></label>
-      </div>
-      <label class="campo"><span>Teléfono (WhatsApp)</span><input name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="0414 1234567"></label>
-      <div class="formulario__doble">
-        <label class="campo"><span>Sexo <small>opcional</small></span><select name="sexo"><option value="">Prefiero no decir</option><option value="mujer">Mujer</option><option value="hombre">Hombre</option><option value="otro">Otro</option></select></label>
-        <label class="campo"><span>Fecha de nacimiento <small>opcional</small></span><input name="fecha_nacimiento" type="date"></label>
-      </div>
-      <p class="formulario__ok" data-ok role="status" hidden></p>
-      <p class="formulario__error" data-mal role="alert" hidden></p>
-      <button class="boton" type="submit">Guardar mis datos</button>
-    </form>
-    <div class="carta">
-      <h2 class="titulo titulo--m">Tus pedidos</h2>
-      <ul class="cuenta__pedidos" data-pedidos><li>Cargando…</li></ul>
+    <div class="cuenta__rejilla">
+      <section id="datos" aria-label="Tus datos"><div class="carta" data-datos aria-live="polite"></div><p class="cuenta__calma">Todo es opcional y solo lo ve el equipo de Rush Up. No vendemos tus datos. Los cambias o los borras cuando quieras.</p></section>
+      <section class="carta" id="pedidos"><h2 class="titulo titulo--m">Tus pedidos</h2><ul class="cuenta__pedidos" data-pedidos><li>Cargando…</li></ul></section>
     </div>
-    <div class="carta">
-      <h2 class="titulo titulo--s">Borrar mi cuenta</h2>
-      <p class="suave">Se borran tu cuenta y tus datos de acceso. Los pedidos que ya hiciste quedan registrados para la tienda.</p>
-      <button class="boton boton--linea" type="button" data-borrar>Borrar mi cuenta</button>
-    </div>
+    <button class="texto-boton cuenta__borrar" type="button" data-borrar>Borrar mi cuenta</button>
   </div>
 </div>
 </div>

@@ -64,7 +64,7 @@ export default {
       if (nombre === 'admin') {
         const s = await sesionActual(env, request);
         if (!s) return Response.redirect(`${url.origin}/cuenta?volver=admin`, 302);
-        if (!s.admin) return conSeguridad(new Response('Esta cuenta no es administradora.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8' } }), { privada: true });
+        if (!s.admin) return Response.redirect(`${url.origin}/cuenta?aviso=no-admin`, 302);
         const r = await env.ASSETS.fetch(new Request(`${url.origin}/admin`, request));
         return conSeguridad(r, { privada: true });
       }

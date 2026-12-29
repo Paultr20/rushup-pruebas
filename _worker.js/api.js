@@ -80,20 +80,24 @@ export async function api(request, env, url) {
   if (ruta === 'perfil') {
     if (!sesion) return fallo(401, 'Inicia sesión');
     if (metodo === 'PUT') {
+      // Todo es opcional y llega por partes: solo se toca lo que viene en la petición.
       const b = await leerJSON(request);
-      if (!b) return fallo(400, 'Datos inválidos');
-      const nombre = texto(b.nombre, 60, { obligatorio: true }), apellido = texto(b.apellido, 60, { obligatorio: true });
-      const tel = b.telefono ? telefono(b.telefono) : '';
-      const sexo = b.sexo ? (SEXOS.includes(b.sexo) ? b.sexo : undefined) : null;
-      const nac = fecha(b.fecha_nacimiento);
-      if (!nombre || !apellido) return fallo(400, 'Escribe tu nombre y tu apellido');
-      if (tel === null) return fallo(400, 'Revisa el teléfono: solo números, con código de área');
-      if (sexo === undefined) return fallo(400, 'Sexo inválido');
-      if (!nac.ok) return fallo(400, 'Revisa la fecha de nacimiento');
-      await env.DB.prepare(`UPDATE usuarios SET nombre = ?, apellido = ?, telefono = ?, sexo = ?, fecha_nacimiento = ? WHERE id = ?`)
-        .bind(nombre, apellido, tel, sexo, nac.valor, sesion.usuario.id).run();
-      if (tel) await guardarCliente(env, { telefono: tel, nombre, apellido, sexo, fecha_nacimiento: nac.valor, email: sesion.usuario.email, usuario_id: sesion.usuario.id });
-      return json({ ok: true });
+      if (!b || typeof b !== 'object' || Array.isArray(b)) return fallo(400, 'Datos inválidos');
+      const n = {};
+      if ('nombre' in b) { n.nombre = texto(b.nombre, 60); if (n.nombre === null) return fallo(400, 'Revisa tu nombre'); }
+      if ('apellido' in b) { n.apellido = texto(b.apellido, 60); if (n.apellido === null) return fallo(400, 'Revisa tu apellido'); }
+      if ('telefono' in b) { n.telefono = b.telefono ? telefono(b.telefono) : ''; if (n.telefono === null) return fallo(400, 'Revisa el teléfono: solo números, con código de área (por ejemplo 0414 1234567)'); }
+      if ('sexo' in b) { n.sexo = b.sexo || null; if (n.sexo && !SEXOS.includes(n.sexo)) return fallo(400, 'Elige una de las opciones'); }
+      if ('fecha_nacimiento' in b) { const nac = fecha(b.fecha_nacimiento); if (!nac.ok) return fallo(400, 'Revisa la fecha de nacimiento'); n.fecha_nacimiento = nac.valor; }
+      if ('objetivo' in b) { n.objetivo = b.objetivo || ''; if (n.objetivo && !OBJETIVOS.includes(n.objetivo)) return fallo(400, 'Elige una de las opciones'); }
+      if ('entrega' in b) { n.entrega = texto(b.entrega, 200); if (n.entrega === null) return fallo(400, 'La dirección es muy larga'); }
+      if ('listo' in b) n.listo = b.listo ? 1 : 0;
+      const campos = Object.keys(n);
+      if (!campos.length) return fallo(400, 'No hay nada que guardar');
+      await env.DB.prepare(`UPDATE usuarios SET ${campos.map(c => `${c} = ?`).join(', ')} WHERE id = ?`).bind(...campos.map(c => n[c]), sesion.usuario.id).run();
+      const u = { ...sesion.usuario, ...n };
+      if (u.telefono && u.nombre && campos.some(c => c !== 'listo')) await guardarCliente(env, { ...u, usuario_id: u.id });
+      return json({ ok: true, usuario: u });
     }
     if (metodo === 'DELETE') {
       // Borra la cuenta. Los pedidos quedan registrados para la tienda, sin el enlace a la cuenta.

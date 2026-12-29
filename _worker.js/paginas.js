@@ -14,7 +14,7 @@ function comun(rw, numero) {
     .on('body', { element(el) { if (el.getAttribute('data-wa')) el.setAttribute('data-wa', numero); } })
     .on('a[href^="https://wa.me/"]', { element(el) { el.setAttribute('href', el.getAttribute('href').replace(/^https:\/\/wa\.me\/\d+/, `https://wa.me/${numero}`)); } })
     .on('head', { element(el) { el.append('<link rel="stylesheet" href="tienda.css">', { html: true }); } })
-    .on('.cabecera__acciones', { element(el) { el.prepend('<a class="enlace-cuenta" href="cuenta.html" data-enlace-cuenta>Mi cuenta</a>', { html: true }); } })
+    .on('.cabecera__acciones', { element(el) { el.prepend('<a class="perfil" href="cuenta.html" data-perfil-boton aria-label="Mi cuenta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/></svg></a>', { html: true }); } })
     .on('#menu ul', { element(el) { el.append('<li><a href="cuenta.html">Mi cuenta</a></li>', { html: true }); } })
     .on('script[src="app.js"]', { element(el) { el.after('<script src="tienda.js" defer></script>', { html: true }); } });
 }

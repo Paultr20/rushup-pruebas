@@ -1,7 +1,26 @@
 /* Rush Up · piezas de la tienda con cuentas: enlace de cuenta, datos del pedido y formularios. Usa los tokens de estilos.css. */
-.enlace-cuenta { display: none; align-items: center; min-height: 2.75rem; padding: 0.4rem 0.9rem; border-radius: 999px; font: 700 0.9375rem/1 var(--f-cuerpo); color: var(--uva); text-decoration: none; white-space: nowrap; max-width: 11rem; overflow: hidden; text-overflow: ellipsis; }
-.enlace-cuenta:hover { background: var(--velo); }
-@media (min-width: 62rem) { .enlace-cuenta { display: inline-flex; } }
+.perfil { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border: 2px solid var(--uva); border-radius: 50%; background: var(--papel); color: var(--uva); text-decoration: none; overflow: hidden; cursor: pointer; }
+.perfil:hover { background: var(--verde); }
+.perfil svg { width: 1.4rem; height: 1.4rem; }
+.perfil img { width: 100%; height: 100%; object-fit: cover; }
+.perfil__inicial { font: 700 1.15rem/1 var(--f-titulo); }
+.perfil--dentro { background: var(--lila); }
+@media (max-width: 26rem) { .cabecera__fila { gap: 0.5rem; } .cabecera__acciones { gap: 0.35rem; } .cabecera .marca { gap: 0.35rem; } .cabecera .marca__iso { height: 1.4rem; } .cabecera .marca__logo { height: 0.95rem; } .cabecera .abre-menu { padding-inline: 0.7rem; } }
+
+.perfil-menu { position: fixed; inset: auto; width: min(18rem, calc(100vw - 1.5rem)); margin: 0; padding: 0; border: 2px solid var(--uva); border-radius: var(--radio); background: var(--papel); color: var(--tinta); box-shadow: 0 6px 0 var(--uva); overflow: hidden; }
+.perfil-menu__quien { display: grid; gap: 0.1rem; padding: 0.9rem 1rem; background: var(--verde); }
+.perfil-menu__quien strong { font: 700 1.125rem/1.2 var(--f-apoyo); }
+.perfil-menu__quien span { font-size: 0.8125rem; overflow-wrap: anywhere; }
+.perfil-menu nav > * { display: block; width: 100%; padding: 0.85rem 1rem; border: 0; border-top: 1px solid var(--linea); background: none; font: 600 1rem/1.3 var(--f-cuerpo); text-align: left; text-decoration: none; cursor: pointer; }
+.perfil-menu nav > *:hover { background: var(--velo); }
+.perfil-menu nav > *:focus-visible { outline-offset: -4px; }
+.perfil-menu nav > .perfil-menu__panel { background: var(--uva); color: var(--verde); font-weight: 700; }
+
+.barra-equipo { background: var(--uva); color: var(--papel); font: 600 0.875rem/1.3 var(--f-cuerpo); }
+.barra-equipo__fila { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.9rem; padding-block: 0.3rem; }
+@media (max-width: 30rem) { .barra-equipo__largo { display: none; } }
+.barra-equipo a { flex: none; padding: 0.45rem 1rem; border-radius: 999px; background: var(--verde); color: var(--uva); font-weight: 700; text-decoration: none; }
+.barra-equipo :focus-visible { outline-color: var(--lila); }
 
 .pedido-datos { overflow-y: auto; }
 .pedido-datos__resumen { margin: 0; padding: 1rem 1.1rem 0; color: var(--tinta-suave); }
@@ -22,14 +41,47 @@
 .formulario__pie { margin: 0; font-size: 0.875rem; color: var(--tinta-suave); }
 
 /* Mi cuenta */
-.cuenta { display: grid; gap: 1.25rem; max-width: 46rem; }
-.cuenta .carta { padding: clamp(1.1rem, 4vw, 2rem); }
-.cuenta__quien { display: flex; align-items: center; gap: 0.9rem; }
-.cuenta__quien img { width: 3rem; height: 3rem; border-radius: 50%; border: var(--borde); }
-.cuenta__quien p { margin: 0; }
-.cuenta__acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.cuenta { display: grid; gap: 1.5rem; }
+.cuenta .carta { padding: clamp(1.1rem, 4vw, 1.75rem); }
+.cuenta__entrar { max-width: 38rem; display: grid; gap: 0.9rem; }
 .cuenta__boton-google { min-height: 44px; }
-.cuenta__pedidos { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.cuenta__quien { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; }
+.cuenta__yo { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+.cuenta__yo > div { min-width: 0; }
+.cuenta__cara { display: grid; place-items: center; flex: none; width: 4.25rem; height: 4.25rem; border: 2px solid var(--uva); border-radius: 50%; background: var(--lila); overflow: hidden; font: 700 1.9rem/1 var(--f-titulo); }
+.cuenta__cara img { width: 100%; height: 100%; object-fit: cover; }
+.cuenta__correo { font-size: 0.9375rem; color: var(--tinta-suave); overflow-wrap: anywhere; }
+.cuenta__acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.cuenta__rejilla { display: grid; gap: 1.5rem; align-items: start; }
+.cuenta__rejilla > * { min-width: 0; scroll-margin-top: 5.5rem; }
+@media (min-width: 60rem) { .cuenta__rejilla { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
+.cuenta__pedidos { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
 .cuenta__pedidos li { padding: 0.75rem 0.9rem; border: 2px solid var(--linea); border-radius: var(--radio-chico); display: grid; gap: 0.2rem; }
 .cuenta__pedidos strong { font-family: var(--f-apoyo); }
+
+.mio-pasos { display: flex; gap: 0.35rem; margin-bottom: 1.25rem; }
+.mio-pasos i { flex: 1; height: 0.45rem; border-radius: 9px; background: var(--linea); }
+.mio-pasos .hecho { background: var(--uva); }
+.mio-pregunta { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 1rem; align-items: center; margin-bottom: 1.25rem; }
+.mio-pregunta__dibujo { display: grid; place-items: center; width: 5rem; height: 5rem; padding: 0.8rem; border-radius: var(--radio); background: var(--verde); }
+.mio-pregunta__dibujo img { width: 100%; height: 100%; object-fit: contain; }
+.mio-pregunta h2:focus { outline: 0; }
+.mio-pregunta p { margin-top: 0.4rem; color: var(--tinta-suave); }
+.mio-opciones { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.mio-opciones label { cursor: pointer; }
+.mio-opciones input { position: absolute; opacity: 0; }
+.mio-opciones span { display: flex; align-items: center; min-height: 3rem; padding: 0.5rem 1.15rem; border: 2px solid var(--uva); border-radius: 999px; font-weight: 700; }
+.mio-opciones input:checked + span { background: var(--uva); color: var(--verde); }
+.mio-opciones input:focus-visible + span { outline: 3px solid var(--uva); outline-offset: 3px; }
+.mio-pregunta__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
+.texto-boton { padding: 0.7rem 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
+.mis-datos { list-style: none; margin: 0; padding: 0; }
+.mis-datos li { border-top: 1px solid var(--linea); }
+.mis-datos button { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 3.75rem; padding: 0.7rem 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.mis-datos small { display: block; font-size: 0.8125rem; color: var(--tinta-suave); }
+.mis-datos b { overflow-wrap: anywhere; }
+.mis-datos .mio-vacio { font-weight: 500; color: var(--tinta-suave); }
+.mis-datos em { flex: none; font-style: normal; font-weight: 700; text-decoration: underline; text-underline-offset: 0.25em; }
+.cuenta__calma { font-size: 0.875rem; color: var(--tinta-suave); margin-top: 0.9rem; }
+.cuenta__borrar { justify-self: start; color: var(--tinta-suave); font-size: 0.875rem; }
 .texto-largo p { max-width: 62ch; }
